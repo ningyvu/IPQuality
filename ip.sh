@@ -370,9 +370,7 @@ stail[link]="$Font_I报告链接：$Font_U"
 esac
 }
 countRunTimes(){
-local RunTimes=$(curl $CurlARG -fsS --max-time 10 "https://nodequality.org/api/v1/hits/ip?action=hit" 2>/dev/null)
-stail[today]=$(echo "$RunTimes"|jq '.daily')
-stail[total]=$(echo "$RunTimes"|jq '.total')
+return 0
 }
 show_progress_bar(){
 show_progress_bar_ "$@" 1>&2
@@ -2174,7 +2172,6 @@ fi
 }
 show_tail(){
 echo -ne "\r$(printf '%72s'|tr ' ' '=')\n"
-echo -ne "\r$Font_I${stail[stoday]}${stail[today]}${stail[stotal]}${stail[total]}$Font_Suffix\n"
 echo -e ""
 }
 get_opts(){
