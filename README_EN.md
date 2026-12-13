@@ -179,36 +179,11 @@ docker run --rm --net=host -it xykt/ipquality -E & docker rmi xykt/ipquality > N
 
 **Acknowledgments:**
 
-| Sponsor | Logo | Link | 
-| - | - | - | 
-| IP2Location | ![ip2location_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_ip2location.png) | [https://ip2location.io](https://ip2location.io)</br>[https://ip2location.com](https://ip2location.com) | 
-| Scamalytics | ![scamalytics_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_scamalytics.png) | [https://scamalytics.com](https://scamalytics.com) | 
-| ipapi | ![ipapi_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_ipapi.png) | [https://ipapi.is](https://ipapi.is/?ref=ipquality) | 
-
 - Sincerely appreciate the IP threat intelligence data provided by leading providers (No ranking implied, listed in alphabetical order): [AbuseIPDB](https://www.abuseipdb.com/)/[Cloudflare](https://cloudflare.com/)/[DB-IP](https://db-ip.com/)/[IP2Location](https://www.ip2location.io/)/[ipapi](https://ipapi.is/)/[IPinfo](https://ipinfo.io/)/[IPWHOIS](https://ipwhois.io/)/[ipregistry](https://ipregistry.co/)/[Scamalytics](https://scamalytics.com/) 
 
 - Thanks to [lmc999](https://github.com/lmc999/RegionRestrictionCheck) for parts of this script reference the RegionRestrictionCheck script.
 
 - Thanks to [spiritLHLS](https://github.com/spiritLHLS/ecs) for parts of this script reference the VPS Fusion Monster Server Test Script.
-
-**Server Sponsors​ *(No ranking implied)*:**
-
-| Sponsor | Logo | Link | 
-| - | - | - |
-| V.PS | ![vps_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_vps.png) | [https://v.ps](https://v.ps)| 
-| BAGE | ![bage_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_bage.png) | [https://bagevm.com](https://bagevm.com)|
-| LisaHost</br>丽萨主机 | ![lisa_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_lisa.png) | [https://lisahost.com](https://lisahost.com)|   
-| RapidProxy</br>`ISP IP` | ![rapidproxy_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_rapidproxy.png) | [https://rapidproxy.io](https://www.rapidproxy.io/?ref=gitipquality)|   
-| YINNET</br>蔭雲 | ![yinnet_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_yinnet.png) | [https://yin-net.com](https://yin-net.com)| 
-| Swiftproxy</br>`ISP IP` | ![swiftproxy_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_swiftproxy.png) | [https://swiftproxy.net](https://www.swiftproxy.net/?ref=ipquality)|    
-| VMRack | ![vmrack_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_vmrack.png) | [https://vmrack.com](https://www.vmrack.net?affid=ipeck)| 
-| KFCHost | ![kfchost_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_kfchost.png) | [https://kfchost.com](https://kfchost.com)| 
-| RFCHost | ![rfchost_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_rfchost.png) | [https://rfchost.com](https://rfchost.com)| 
-| PO0 | ![po0_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_po0.png) | [https://po0.io](https://po0.io)|   
-| Proxy-Seller</br>`ISP IP` | ![proxyseller_logo](https://raw.githubusercontent.com/xykt/IPQuality/main/res/sponsor/logo_proxyseller.png) | [https://proxy-seller.com](https://proxy-seller.com)|
-
-##### *E-Mail: sponsor@check.place Telegram Bot: https://t.me/xythebot*
-**Only accepting merchants with long-term stable operations and good reputation*
 
 **Stars History:**
 
