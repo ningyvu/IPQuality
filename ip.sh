@@ -4,7 +4,7 @@ check_bash(){
 if ((BASH_VERSINFO[0]<4));then
 echo "ERROR: Bash version is lower than 4.0!"
 echo "Tips: Run the following script to automatically upgrade Bash."
-echo "bash <(curl -sL https://raw.githubusercontent.com/xykt/IPQuality/main/ref/upgrade_bash.sh)"
+echo "bash <(curl -sL https://raw.githubusercontent.com/ningyvu/IPQuality/main/ref/upgrade_bash.sh)"
 exit 1
 fi
 }
@@ -94,9 +94,7 @@ declare Media_Cookie
 declare IATA_Database
 shelp_lines=(
 "IP QUALITY CHECK SCRIPT IP质量体检脚本"
-"Interactive Interface:  bash <(curl -sL https://IP.Check.Place) -EM"
-"交互界面：              bash <(curl -sL https://IP.Check.Place) -M"
-"Parameters 参数运行: bash <(curl -sL https://IP.Check.Place) [-4] [-6] [-f] [-h] [-i iface] [-j] [-l language] [-n] [-o outputpath] [-p] [-x proxy] [-y] [-E] [-M]"
+"Parameters 参数运行: bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) [-4] [-6] [-f] [-h] [-i iface] [-j] [-l language] [-n] [-o outputpath] [-p] [-x proxy] [-y] [-E]"
 "            -4                             Test IPv4                                  测试IPv4"
 "            -6                             Test IPv6                                  测试IPv6"
 "            -f                             Show full IP on reports                    报告展示完整IP地址"
@@ -181,6 +179,7 @@ stype[mobile]="$Back_Green$Font_White$Font_B Mobile ISP $Font_Suffix"
 stype[spider]="$Back_Red$Font_White$Font_B Web Spider $Font_Suffix"
 stype[reserved]=" $Back_Yellow$Font_White$Font_B Reserved $Font_Suffix "
 stype[other]="  $Back_Yellow$Font_White$Font_B Other $Font_Suffix   "
+stype[na]="            "
 stype[title]="2. IP Type"
 stype[db]="Database:  "
 stype[usetype]="Usage:     "
@@ -303,6 +302,7 @@ stype[mobile]="   $Back_Green$Font_White$Font_B 手机 $Font_Suffix   "
 stype[spider]="   $Back_Red$Font_White$Font_B 蜘蛛 $Font_Suffix   "
 stype[reserved]="   $Back_Yellow$Font_White$Font_B 保留 $Font_Suffix   "
 stype[other]="   $Back_Yellow$Font_White$Font_B 其他 $Font_Suffix   "
+stype[na]="            "
 stype[title]="二、IP类型属性"
 stype[db]="数据库：   "
 stype[usetype]="使用类型： "
@@ -370,7 +370,7 @@ stail[link]="$Font_I报告链接：$Font_U"
 esac
 }
 countRunTimes(){
-local RunTimes=$(curl $CurlARG -s --max-time 10 "https://hits.xykt.de/ip?action=hit" 2>&1)
+local RunTimes=$(curl $CurlARG -fsS --max-time 10 "https://nodequality.org/api/v1/hits/ip?action=hit" 2>/dev/null)
 stail[today]=$(echo "$RunTimes"|jq '.daily')
 stail[total]=$(echo "$RunTimes"|jq '.total')
 }
@@ -515,10 +515,10 @@ local timeout=2
 local http_code
 http_code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout "$timeout" "$url" 2>/dev/null)
 if [[ $http_code == "204" ]];then
-rawgithub="https://github.com/xykt/IPQuality/raw/"
+rawgithub="https://github.com/ningyvu/IPQuality/raw/"
 return 0
 else
-rawgithub="https://testingcf.jsdelivr.net/gh/xykt/IPQuality@"
+rawgithub="https://testingcf.jsdelivr.net/gh/ningyvu/IPQuality@"
 return 1
 fi
 }
@@ -552,7 +552,7 @@ return 1
 get_ipv4(){
 local response
 IPV4=""
-local API_NET=("ipinfo.io/ip" "myip.check.place" "ip.sb" "ping0.cc" "icanhazip.com" "api64.ipify.org" "ifconfig.co" "ident.me")
+local API_NET=("https://nodequality.org/api/v1/ip" "ipinfo.io/ip" "ip.sb" "ping0.cc" "icanhazip.com" "api64.ipify.org" "ifconfig.co" "ident.me")
 for p in "${API_NET[@]}";do
 response=$(curl $CurlARG -s4 --max-time 2 "$p")
 if [[ $? -eq 0 && $response =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]];then
@@ -592,7 +592,7 @@ return 1
 get_ipv6(){
 local response
 IPV6=""
-local API_NET=("myip.check.place" "ip.sb" "ping0.cc" "icanhazip.com" "api64.ipify.org" "ifconfig.co" "ident.me")
+local API_NET=("https://nodequality.org/api/v1/ip" "ip.sb" "ping0.cc" "icanhazip.com" "api64.ipify.org" "ifconfig.co" "ident.me")
 for p in "${API_NET[@]}";do
 response=$(curl $CurlARG -s6k --max-time 2 "$p")
 response="${response%$'\n'}"
@@ -689,7 +689,7 @@ zoom_level=13
 elif [[ $radius -gt 250 ]];then
 zoom_level=14
 fi
-echo "https://check.place/$lat,$lon,$zoom_level,$YY"
+echo "https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=$zoom_level/$lat/$lon"
 }
 db_maxmind(){
 local temp_info="$Font_Cyan$Font_B${sinfo[database]}${Font_I}Maxmind $Font_Suffix"
@@ -698,8 +698,8 @@ show_progress_bar "$temp_info" $((40-8-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 maxmind=()
-local RESPONSE=$(curl $CurlARG -Ls -$1 -m 10 "https://ipinfo.check.place/$IP?lang=$YY")
-echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
+local RESPONSE=$(curl $CurlARG -fsL -$1 -m 10 "https://nodequality.org/api/v1/ipinfo/$IP?lang=$YY" 2>/dev/null)
+echo "$RESPONSE"|jq -e 'type == "object" and (.error == null)' >/dev/null 2>&1||RESPONSE=""
 if [[ -z $RESPONSE ]];then
 mode_lite=1
 else
@@ -724,7 +724,8 @@ maxmind[country]=$(echo "$RESPONSE"|jq -r '.Country.Name')
 maxmind[regcountrycode]=$(echo "$RESPONSE"|jq -r '.Country.RegisteredCountry.IsoCode')
 maxmind[regcountry]=$(echo "$RESPONSE"|jq -r '.Country.RegisteredCountry.Name')
 if [[ $YY != "en" ]];then
-local backup_response=$(curl $CurlARG -s -$1 -m 10 "https://ipinfo.check.place/$IP?lang=en")
+local backup_response=$(curl $CurlARG -fsL -$1 -m 10 "https://nodequality.org/api/v1/ipinfo/$IP?lang=en" 2>/dev/null)
+echo "$backup_response"|jq -e 'type == "object" and (.error == null)' >/dev/null 2>&1||backup_response=""
 [[ ${maxmind[asn]} == "null" ]]&&maxmind[asn]=$(echo "$backup_response"|jq -r '.ASN.AutonomousSystemNumber')
 [[ ${maxmind[org]} == "null" ]]&&maxmind[org]=$(echo "$backup_response"|jq -r '.ASN.AutonomousSystemOrganization')
 [[ ${maxmind[city]} == "null" ]]&&maxmind[city]=$(echo "$backup_response"|jq -r '.City.Name')
@@ -769,6 +770,8 @@ ipinfo[usetype]=$(echo "$RESPONSE"|jq -r '.data.asn.type')
 ipinfo[comtype]=$(echo "$RESPONSE"|jq -r '.data.company.type')
 shopt -s nocasematch
 case ${ipinfo[usetype]} in
+""|"null")ipinfo[susetype]=""
+;;
 "business")ipinfo[susetype]="${stype[business]}"
 ;;
 "isp")ipinfo[susetype]="${stype[isp]}"
@@ -780,6 +783,8 @@ case ${ipinfo[usetype]} in
 *)ipinfo[susetype]="${stype[other]}"
 esac
 case ${ipinfo[comtype]} in
+""|"null")ipinfo[scomtype]=""
+;;
 "business")ipinfo[scomtype]="${stype[business]}"
 ;;
 "isp")ipinfo[scomtype]="${stype[isp]}"
@@ -825,8 +830,8 @@ show_progress_bar "$temp_info" $((40-12-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 scamalytics=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=scamalytics")
-echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
+local RESPONSE=$(curl $CurlARG -fsL -$1 -m 10 "https://nodequality.org/api/v1/ipinfo/$IP?db=scamalytics" 2>/dev/null)
+echo "$RESPONSE"|jq -e 'type == "object" and (.error == null)' >/dev/null 2>&1||RESPONSE=""
 scamalytics[countrycode]=$(echo "$RESPONSE"|jq -r '.external_datasources.maxmind_geolite2.ip_country_code')
 scamalytics[proxy]=$(echo "$RESPONSE"|jq -r '.external_datasources.firehol.is_proxy')
 scamalytics[tor]=$(echo "$RESPONSE"|jq -r '.external_datasources.x4bnet.is_tor')
@@ -838,7 +843,8 @@ scamalytics[robot2]=$(echo "$RESPONSE"|jq -r '.external_datasources.x4bnet.is_bo
 scamalytics[robot3]=$(echo "$RESPONSE"|jq -r '.external_datasources.x4bnet.is_bot_semrush')
 [[ ${scamalytics[robot1]} == "true" || ${scamalytics[robot2]} == "true" || ${scamalytics[robot3]} == "true" ]]&&scamalytics[robot]="true"
 [[ ${scamalytics[robot1]} == "false" && ${scamalytics[robot2]} == "false" && ${scamalytics[robot3]} == "false" ]]&&scamalytics[robot]="false"
-scamalytics[score]=$(echo "$RESPONSE"|jq -r '.scamalytics.scamalytics_score')
+scamalytics[score]=$(echo "$RESPONSE"|jq -r '.scamalytics.scamalytics_score // empty')
+if [[ ${scamalytics[score]} =~ ^[0-9]+$ ]];then
 if [[ ${scamalytics[score]} -lt 20 ]];then
 scamalytics[risk]="${sscore[low]}"
 elif [[ ${scamalytics[score]} -lt 60 ]];then
@@ -847,6 +853,9 @@ elif [[ ${scamalytics[score]} -lt 90 ]];then
 scamalytics[risk]="${sscore[high]}"
 elif [[ ${scamalytics[score]} -ge 90 ]];then
 scamalytics[risk]="${sscore[veryhigh]}"
+fi
+else
+scamalytics[score]=""
 fi
 }
 db_ipregistry(){
@@ -876,6 +885,8 @@ ipregistry[usetype]=$(echo "$RESPONSE"|jq -r '.connection.type')
 ipregistry[comtype]=$(echo "$RESPONSE"|jq -r '.company.type')
 shopt -s nocasematch
 case ${ipregistry[usetype]} in
+""|"null")ipregistry[susetype]=""
+;;
 "business")ipregistry[susetype]="${stype[business]}"
 ;;
 "isp")ipregistry[susetype]="${stype[isp]}"
@@ -889,6 +900,8 @@ case ${ipregistry[usetype]} in
 *)ipregistry[susetype]="${stype[other]}"
 esac
 case ${ipregistry[comtype]} in
+""|"null")ipregistry[scomtype]=""
+;;
 "business")ipregistry[scomtype]="${stype[business]}"
 ;;
 "isp")ipregistry[scomtype]="${stype[isp]}"
@@ -919,13 +932,15 @@ show_progress_bar "$temp_info" $((40-6-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 ipapi=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=ipapi")
-echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
-[[ -z $RESPONSE ]]&&return 1
+local RESPONSE=$(curl $CurlARG -fsL -$1 -m 10 "https://nodequality.org/api/v1/ipinfo/$IP?db=ipapi" 2>/dev/null)
+echo "$RESPONSE"|jq -e 'type == "object" and (.error == null)' >/dev/null 2>&1||RESPONSE=""
+[[ -z $RESPONSE ]]&&return 0
 ipapi[usetype]=$(echo "$RESPONSE"|jq -r '.asn.type')
 ipapi[comtype]=$(echo "$RESPONSE"|jq -r '.company.type')
 shopt -s nocasematch
 case ${ipapi[usetype]} in
+""|"null")ipapi[susetype]=""
+;;
 "business")ipapi[susetype]="${stype[business]}"
 ;;
 "isp")ipapi[susetype]="${stype[isp]}"
@@ -941,6 +956,8 @@ case ${ipapi[usetype]} in
 *)ipapi[susetype]="${stype[other]}"
 esac
 case ${ipapi[comtype]} in
+""|"null")ipapi[scomtype]=""
+;;
 "business")ipapi[scomtype]="${stype[business]}"
 ;;
 "isp")ipapi[scomtype]="${stype[isp]}"
@@ -955,10 +972,10 @@ case ${ipapi[comtype]} in
 ;;
 *)ipapi[scomtype]="${stype[other]}"
 esac
-ipapi[scoretext]=$(echo "$RESPONSE"|jq -r '.company.abuser_score')
+ipapi[scoretext]=$(echo "$RESPONSE"|jq -r '.company.abuser_score // empty')
 ipapi[scorenum]=$(echo "${ipapi[scoretext]}"|awk '{print $1}')
 ipapi[risktext]=$(echo "${ipapi[scoretext]}"|awk -F'[()]' '{print $2}')
-[[ -n ${ipapi[scorenum]} ]]&&ipapi[score]=$(awk "BEGIN {printf \"%.2f%%\", ${ipapi[scorenum]} * 100}")
+[[ ${ipapi[scorenum]} =~ ^[0-9]+(\.[0-9]+)?$ ]]&&ipapi[score]=$(awk "BEGIN {printf \"%.2f%%\", ${ipapi[scorenum]} * 100}")
 case ${ipapi[risktext]} in
 "Very Low")ipapi[risk]="${sscore[verylow]}"
 ;;
@@ -986,11 +1003,13 @@ show_progress_bar "$temp_info" $((40-10-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 abuseipdb=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=abuseipdb")
-echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
+local RESPONSE=$(curl $CurlARG -fsL -$1 -m 10 "https://nodequality.org/api/v1/ipinfo/$IP?db=abuseipdb" 2>/dev/null)
+echo "$RESPONSE"|jq -e 'type == "object" and (.error == null)' >/dev/null 2>&1||RESPONSE=""
 abuseipdb[usetype]=$(echo "$RESPONSE"|jq -r '.data.usageType')
 shopt -s nocasematch
 case ${abuseipdb[usetype]} in
+""|"null")abuseipdb[susetype]=""
+;;
 "Commercial")abuseipdb[susetype]="${stype[business]}"
 ;;
 "Data Center/Web Hosting/Transit")abuseipdb[susetype]="${stype[hosting]}"
@@ -1020,13 +1039,17 @@ case ${abuseipdb[usetype]} in
 *)abuseipdb[susetype]="${stype[other]}"
 esac
 shopt -u nocasematch
-abuseipdb[score]=$(echo "$RESPONSE"|jq -r '.data.abuseConfidenceScore')
+abuseipdb[score]=$(echo "$RESPONSE"|jq -r '.data.abuseConfidenceScore // empty')
+if [[ ${abuseipdb[score]} =~ ^[0-9]+$ ]];then
 if [[ ${abuseipdb[score]} -lt 25 ]];then
 abuseipdb[risk]="${sscore[low]}"
 elif [[ ${abuseipdb[score]} -lt 75 ]];then
 abuseipdb[risk]="${sscore[high]}"
 elif [[ ${abuseipdb[score]} -ge 75 ]];then
 abuseipdb[risk]="${sscore[dos]}"
+fi
+else
+abuseipdb[score]=""
 fi
 }
 db_ip2location(){
@@ -1036,13 +1059,15 @@ show_progress_bar "$temp_info" $((40-12-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 ip2location=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=ip2location")
-echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
+local RESPONSE=$(curl $CurlARG -fsL -$1 -m 10 "https://nodequality.org/api/v1/ipinfo/$IP?db=ip2location" 2>/dev/null)
+echo "$RESPONSE"|jq -e 'type == "object" and (.error == null)' >/dev/null 2>&1||RESPONSE=""
 ip2location[usetype]=$(echo "$RESPONSE"|jq -r '.usage_type')
 ip2location[comtype]=$(echo "$RESPONSE"|jq -r '.as_info.as_usage_type')
 shopt -s nocasematch
 local first_use="${ip2location[usetype]%%/*}"
 case $first_use in
+""|"null")ip2location[susetype]=""
+;;
 "COM")ip2location[susetype]="${stype[business]}"
 ;;
 "DCH")ip2location[susetype]="${stype[hosting]}"
@@ -1071,6 +1096,8 @@ case $first_use in
 esac
 first_use="${ip2location[comtype]%%/*}"
 case $first_use in
+""|"null")ip2location[scomtype]=""
+;;
 "COM")ip2location[scomtype]="${stype[business]}"
 ;;
 "DCH")ip2location[scomtype]="${stype[hosting]}"
@@ -1113,13 +1140,17 @@ ip2location[robot2]=$(echo "$RESPONSE"|jq -r '.proxy.is_scanner')
 ip2location[robot3]=$(echo "$RESPONSE"|jq -r '.proxy.is_botnet')
 [[ ${ip2location[robot1]} == "true" || ${ip2location[robot2]} == "true" || ${ip2location[robot3]} == "true" ]]&&ip2location[robot]="true"
 [[ ${ip2location[robot1]} == "false" && ${ip2location[robot2]} == "false" && ${ip2location[robot3]} == "false" ]]&&ip2location[robot]="false"
-ip2location[score]=$(echo "$RESPONSE"|jq -r '.fraud_score')
+ip2location[score]=$(echo "$RESPONSE"|jq -r '.fraud_score // empty')
+if [[ ${ip2location[score]} =~ ^[0-9]+$ ]];then
 if [[ ${ip2location[score]} -lt 33 ]];then
 ip2location[risk]="${sscore[low]}"
 elif [[ ${ip2location[score]} -lt 66 ]];then
 ip2location[risk]="${sscore[medium]}"
 elif [[ ${ip2location[score]} -ge 66 ]];then
 ip2location[risk]="${sscore[high]}"
+fi
+else
+ip2location[score]=""
 fi
 }
 db_dbip(){
@@ -1177,8 +1208,8 @@ show_progress_bar "$temp_info" $((40-7-${sinfo[ldatabase]}))&
 bar_pid="$!"&&disown "$bar_pid"
 trap "kill_progress_bar" RETURN
 ipdata=()
-local RESPONSE=$(curl $CurlARG -sL -$1 -m 10 "https://ipinfo.check.place/$IP?db=ipdata")
-echo "$RESPONSE"|jq . >/dev/null 2>&1||RESPONSE=""
+local RESPONSE=$(curl $CurlARG -fsL -$1 -m 10 "https://nodequality.org/api/v1/ipinfo/$IP?db=ipdata" 2>/dev/null)
+echo "$RESPONSE"|jq -e 'type == "object" and (.error == null)' >/dev/null 2>&1||RESPONSE=""
 ipdata[countrycode]=$(echo "$RESPONSE"|jq -r '.country_code')
 ipdata[proxy]=$(echo "$RESPONSE"|jq -r '.threat.is_proxy')
 ipdata[tor]=$(echo "$RESPONSE"|jq -r '.threat.is_tor')
@@ -1932,14 +1963,14 @@ fi
 show_type(){
 echo -ne "\r${stype[title]}\n"
 echo -ne "\r$Font_Cyan${stype[db]}$Font_I   IPinfo    ipregistry    ipapi    IP2Location   AbuseIPDB $Font_Suffix\n"
-echo -ne "\r$Font_Cyan${stype[usetype]}$Font_Suffix${ipinfo[susetype]}${ipregistry[susetype]}${ipapi[susetype]}${ip2location[susetype]}${abuseipdb[susetype]}\n"
-echo -ne "\r$Font_Cyan${stype[comtype]}$Font_Suffix${ipinfo[scomtype]}${ipregistry[scomtype]}${ipapi[scomtype]}${ip2location[scomtype]}\n"
+echo -ne "\r$Font_Cyan${stype[usetype]}$Font_Suffix${ipinfo[susetype]:-${stype[na]}}${ipregistry[susetype]:-${stype[na]}}${ipapi[susetype]:-${stype[na]}}${ip2location[susetype]:-${stype[na]}}${abuseipdb[susetype]:-${stype[na]}}\n"
+echo -ne "\r$Font_Cyan${stype[comtype]}$Font_Suffix${ipinfo[scomtype]:-${stype[na]}}${ipregistry[scomtype]:-${stype[na]}}${ipapi[scomtype]:-${stype[na]}}${ip2location[scomtype]:-${stype[na]}}\n"
 }
 show_type_lite(){
 echo -ne "\r${stype[title]}\n"
 echo -ne "\r$Font_Cyan${stype[db]}$Font_I   IPinfo    ipregistry    ipapi $Font_Suffix\n"
-echo -ne "\r$Font_Cyan${stype[usetype]}$Font_Suffix${ipinfo[susetype]}${ipregistry[susetype]}${ipapi[susetype]}\n"
-echo -ne "\r$Font_Cyan${stype[comtype]}$Font_Suffix${ipinfo[scomtype]}${ipregistry[scomtype]}${ipapi[scomtype]}\n"
+echo -ne "\r$Font_Cyan${stype[usetype]}$Font_Suffix${ipinfo[susetype]:-${stype[na]}}${ipregistry[susetype]:-${stype[na]}}${ipapi[susetype]:-${stype[na]}}\n"
+echo -ne "\r$Font_Cyan${stype[comtype]}$Font_Suffix${ipinfo[scomtype]:-${stype[na]}}${ipregistry[scomtype]:-${stype[na]}}${ipapi[scomtype]:-${stype[na]}}\n"
 }
 sscore_text(){
 local text="$1"
@@ -2221,9 +2252,9 @@ esac
 done
 if [[ $mode_menu -eq 1 ]];then
 if [[ $YY == "cn" ]];then
-"$BASH" <(curl -sL https://Check.Place) -I
+echo "交互界面暂不支持，请使用命令行参数运行（-h 查看帮助）。"
 else
-"$BASH" <(curl -sL https://Check.Place) -EI
+echo "Interactive menu is not supported in this fork. Run with -h for options."
 fi
 exit 0
 fi
