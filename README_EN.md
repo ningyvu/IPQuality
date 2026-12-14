@@ -1,194 +1,64 @@
 <p align="center">
-<img src="https://hits.xykt.de/ip.svg?action=view&count_bg=%2379C83D&title_bg=%23555555&title=Runs&edge_flat=false"/> 
-<img src="https://hits.xykt.de/ip_github.svg?action=hit&count_bg=%233DC8C0&title_bg=%23555555&title=Visits&edge_flat=false"/> 
-<a href="/LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="license" /></a>  
+<a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="license" /></a>
 </p>
 
-## IP Quality Check Script  -  [IP质量体检脚本 (中文)](https://github.com/xykt/IPQuality/blob/main/README.md)
+## IP Quality Check Script - [IP质量体检脚本 (中文)](README.md)
 
-**Supported OS/Platform: Ubuntu | Debian | Linux Mint | Fedora | Red Hat Enterprise Linux (RHEL) | CentOS | Arch Linux | Manjaro | Alpine Linux | AlmaLinux | Rocky Linux | macOS | Anolis OS | Alibaba Cloud Linux | SUSE Linux | openSUSE | Void Linux | Windows (via Docker)**
+This repository is an **AGPL-3.0** fork maintained at [ningyvu/IPQuality](https://github.com/ningyvu/IPQuality), based on `xykt/IPQuality` (AGPL-3.0 release). Key changes:
+- Removed sponsor banners and upstream report uploads; switched IP detection and IP intelligence queries to self-hosted `nodequality.org` endpoints (open-sourced at [ningyvu/TcpQuality-report](https://github.com/ningyvu/TcpQuality-report)) and switched map links to OpenStreetMap.
+- Fixed Reddit unlock detection (TLS 1.3 + HTTP/2 + IPv6 lookup + 200 block-page detection).
+- Fixed empty/failed DB responses so missing fields render as aligned blanks instead of misreporting `Other`.
 
-- Bilingual support in English and Chinese
-- Supports dual-stack queries for IPv4/IPv6
-- Beautifully formatted, intuitive display, optimized for single-screen multi-terminal display, facilitating screenshot sharing
-- Six modules: Basic Information, IP Type, Risk Score, Risk Factors, Streaming Media Unlocking, and Post Office Check
-- Basic data sourced from the *Maxmind* database
-- Risk information integrated from multiple databases: *AbuseIPDB / DB-IP / IP2Location / ipapi / IPinfo / ipregistry / IPWHOIS / Scamalytics*
-- Streaming and AI service providers' unlocking and type detection: *TikTok / Disney+ / Netflix / Youtube / AmazonPrimeVideo / Reddit / ChatGPT*
-- Connectivity tests for multiple email providers: *Gmail / Outlook / Yahoo / Apple / QQ / Mail.ru / AOL / GMX / Mail.com / 163 / Sohu / Sina*
-- Over 400 IP address blacklist database checks
+**Supported OS/Platform: Ubuntu | Debian | Linux Mint | Fedora | Red Hat Enterprise Linux (RHEL) | CentOS | Arch Linux | Manjaro | Alpine Linux | AlmaLinux | Rocky Linux | macOS | Anolis OS | Alibaba Cloud Linux | SUSE Linux | openSUSE | Void Linux**
 
-##### Screenshots
-![Screenshot](https://raw.githubusercontent.com/xykt/IPQuality/main/res/en_IPv4.svg)
+- Bilingual support (English / Chinese) with IPv4 / IPv6 dual-stack testing
+- Six modules: Basic Info, IP Type, Risk Score, Risk Factors, Streaming/AI Unlock, and Mail Port/Blacklist Checks
+- Basic GeoIP & ASN sourced from *MaxMind GeoLite2*
+- Risk intelligence integrated from *AbuseIPDB / DB-IP / IP2Location / ipapi / ipdata / IPinfo / ipregistry / IPWHOIS / Scamalytics*
+- Streaming & AI unlock checks: *TikTok / Disney+ / Netflix / YouTube / Amazon Prime Video / Reddit / ChatGPT*
+- Email provider connectivity and 400+ DNSBL checks
 
 ## Usage
 
-### Easy Mode: Run with Interactive Interface
-
-![Net](https://github.com/xykt/ScriptMenu/raw/main/res/IP_EN.png)
-
-##### Bash:
-````bash
-bash <(curl -Ls https://Check.Place) -EI
-````
-
-##### Docker:
-- Linux
-````bash
-docker run --rm --net=host -it xykt/check -EI && docker rmi xykt/check > /dev/null 2>&1
-````
-
-- Windows (CMD)
-````bash
-docker run --rm --net=host -it xykt/check -EI & docker rmi xykt/check > NUL 2>&1
-````
-
-### Advanced Mode: Run with Parameters
-
-![Help](https://github.com/xykt/IPQuality/raw/main/res/help.png)
-
-##### English version of dual-stack test (Either):
-````bash
-bash <(curl -Ls https://IP.Check.Place) -E
-bash <(curl -Ls https://IP.Check.Place) -l en
-````
-
-##### IPv4 only test:
-````bash
-bash <(curl -Ls https://IP.Check.Place) -E4
-````
-
-##### IPv6 only test:
-````bash
-bash <(curl -Ls https://IP.Check.Place) -E6
-````
-
-##### Specify network interface:
-````bash
-bash <(curl -Ls https://IP.Check.Place) -E -i eth0
-````
-
-##### Specify proxy server:
-````bash
-bash <(curl -Ls https://IP.Check.Place) -E -x http://username:password@proxyserver:port
-bash <(curl -Ls https://IP.Check.Place) -E -x https://username:password@proxyserver:port
-bash <(curl -Ls https://IP.Check.Place) -E -x socks5://username:password@socksproxy:port
-````
-
-##### Skip checking OS and dependencies:
-
+##### Default Dual-Stack Check (English):
 ```bash
-bash <(curl -Ls https://IP.Check.Place) -En
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E
 ```
 
-##### Auto-install dependencies:
-
+##### IPv4-Only / IPv6-Only Check:
 ```bash
-bash <(curl -Ls https://IP.Check.Place) -Ey
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E4
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E6
 ```
 
-##### Show full IP on report:
-````bash
-bash <(curl -Ls https://IP.Check.Place) -Ef
-````
+##### Specify Network Interface or Proxy:
+```bash
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E -i eth0
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E -x http://username:password@proxyserver:port
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E -x socks5://username:password@socksproxy:port
+```
 
-##### JSON output ([Example Output](https://github.com/xykt/IPQuality/blob/main/res/output.json))：
-````bash
-bash <(curl -Ls https://IP.Check.Place) -Ej
-````
+##### JSON Output ([Example Output](res/output.json)):
+```bash
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -Ej
+```
 
-##### Output report to file in ANSI/JSON/Text format:
-````bash
-bash <(curl -Ls https://IP.Check.Place) -o /path/to/file.ansi
-bash <(curl -Ls https://IP.Check.Place) -o /path/to/file.json
-bash <(curl -Ls https://IP.Check.Place) -o /path/to/file.txtoranyother
-````
+##### Export Report to ANSI / JSON / Plain Text:
+```bash
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E -o /path/to/file.ansi
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E -o /path/to/file.json
+bash <(curl -sL https://github.com/ningyvu/IPQuality/raw/main/ip.sh) -E -o /path/to/file.txt
+```
 
-##### Basic information multi-language support:
-````bash
-bash <(curl -Ls https://IP.Check.Place) -l jp|es|de|fr|ru|pt
-````
+##### Other Options:
+- `-n`: Skip OS and dependency checks
+- `-y`: Auto-install dependencies
+- `-f`: Display full IP address
+- `-l jp|es|de|fr|ru|pt`: Multi-language basic info
+- `-h`: Show help
 
-##### Privacy mode - Disable online report link:
-````bash
-bash <(curl -Ls https://IP.Check.Place) -Ep
-````
+## Acknowledgments & License
 
-##### Docker (supports runtime arguments; insert them before the ```&```):
-- Linux
-````bash
-docker run --rm --net=host -it xykt/ipquality -E && docker rmi xykt/ipquality > /dev/null 2>&1
-````
-
-- Windows (CMD)
-````bash
-docker run --rm --net=host -it xykt/ipquality -E & docker rmi xykt/ipquality > NUL 2>&1
-````
-
-## Script Updates
-
-2026/01/24 12:40 Replace Spotify detection with Reddit detection
-
-2026/01/15 17:23 Fix non-standard JSON
-
-2025/08/03 00:00 Add Docker support
-
-2025/08/01 16:15 Add -p for privacy mode, which disables online report links
-
-2025/07/30 16:30 Replace all HTTP requests with HTTPS to improve script security
-
-2025/06/02 21:25 Fix the error logic in port 25 detection and standardize the connectivity testing method for email service providers
-
-2025/04/23 18:00 Add -o to output report to file in ANSI/JSON/Text format
-
-2025/04/19 21:00 Add -j for JSON mode
-
-2025/03/13 23:15 Add -y -n for dependencies auto-install/skip
-
-2024/11/09 00:30 Add Cloudflare threat score, fix IP2Location IP type bug
-
-2024/10/06 01:15 Fixed bug causing script errors in very rare cases
-
-2024/07/23 23:50 Add parameter -f to show full IP address on report
-
-2024/07/22 01:50 Add prompt before installing dependent packages, fix Disney+ bug
-
-2024/06/27 01:00 Add Anolis OS | Alibaba Cloud Linux | SUSE Linux | openSUSE support
-
-2024/05/30 01:15 Add macOS support
-
-2024/05/28 18:00 Fixed bug where default IP was detected for specified network interface/proxy server
-
-2024/05/17 00:45 Add report svg image sharing link and fix some layout problems
-
-2024/05/11 23:20 Fixed mail detection taking too long due to gateway blocking port 25, fix inaccurate Tiktok IPv6 results
-
-2024/05/10 17:50 Fix dependency installation issue with no sudo installed
-
-2024/05/10 11:00 Added support for specified network interface and proxy server
-
-2024/05/09 15:00 Corrected errors caused by non-standard private IP addresses, and fixed several other bugs
-
-2024/05/08 23:00 Fixed a bug affecting incorrect detection results for Netflix Australia
-
-2024/05/08 18:10 Updated the dependency checks and installation for the 'dig' program
-
-2024/05/08 00:00 Script published
-
-## Script Contributions
-
-**Acknowledgments:**
-
-- Sincerely appreciate the IP threat intelligence data provided by leading providers (No ranking implied, listed in alphabetical order): [AbuseIPDB](https://www.abuseipdb.com/)/[Cloudflare](https://cloudflare.com/)/[DB-IP](https://db-ip.com/)/[IP2Location](https://www.ip2location.io/)/[ipapi](https://ipapi.is/)/[IPinfo](https://ipinfo.io/)/[IPWHOIS](https://ipwhois.io/)/[ipregistry](https://ipregistry.co/)/[Scamalytics](https://scamalytics.com/) 
-
-- Thanks to [lmc999](https://github.com/lmc999/RegionRestrictionCheck) for parts of this script reference the RegionRestrictionCheck script.
-
-- Thanks to [spiritLHLS](https://github.com/spiritLHLS/ecs) for parts of this script reference the VPS Fusion Monster Server Test Script.
-
-**Stars History:**
-
-![Stargazers over time](https://star.xykt.de/xykt/IPQuality.svg?width=1024&height=400&maxRequestPages=20&xTicks=9&yTicks=6&showTitle=false&samplePointRadius=4&lineColor=green&samplePointColor=green&fillColor=green)
-
-**Daily Runs History:**
-
-![daily_runs_history](https://hits.xykt.de/history/ip.svg?days=46&chartType=bar&title=Daily%20Runs%20of%20IP%20Quality%20Script&width=1024&height=400&color=green)
+- Licensed under **AGPL-3.0**, forked from [xykt/IPQuality](https://github.com/xykt/IPQuality) (AGPL-3.0 release).
+- Thanks to [MaxMind](https://www.maxmind.com/) / [AbuseIPDB](https://www.abuseipdb.com/) / [DB-IP](https://db-ip.com/) / [IP2Location](https://www.ip2location.io/) / [ipapi](https://ipapi.is/) / [ipdata](https://ipdata.co/) / [IPinfo](https://ipinfo.io/) / [IPWHOIS](https://ipwhois.io/) / [ipregistry](https://ipregistry.co/) / [Scamalytics](https://scamalytics.com/) for IP intelligence data.
+- Thanks to [lmc999/RegionRestrictionCheck](https://github.com/lmc999/RegionRestrictionCheck) and [spiritLHLS/ecs](https://github.com/spiritLHLS/ecs) for reference code.
